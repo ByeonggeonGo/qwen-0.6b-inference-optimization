@@ -1,0 +1,21 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "nvcc: build release",
+            "type": "shell",
+            "command": "mkdir -p build && /usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_120 -lineinfo basic_qwen_inference.cu -o build/basic_qwen_inference",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$nvcc",
+            "group": { "kind": "build", "isDefault": true }
+        },
+        {
+            "label": "nvcc: build debug",
+            "type": "shell",
+            "command": "mkdir -p build && /usr/local/cuda/bin/nvcc -g -O0 -std=c++17 -arch=sm_120 -lineinfo basic_qwen_inference.cu -o build/basic_qwen_inference_dbg",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": "$nvcc",
+            "group": "build"
+        }
+    ]
+}

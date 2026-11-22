@@ -1,0 +1,33 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // F5: host-code debugging with cuda-gdb (breakpoints in C++ host code)
+            "name": "Debug (cuda-gdb)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/basic_qwen_inference_dbg",
+            // token ids of "Hello, my name is"
+            "args": ["--check-load", "--max-new", "32", "9707", "11", "847", "829", "374"],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "preLaunchTask": "nvcc: build debug"
+        },
+        {
+            // Ctrl+F5 style quick run of the optimized build
+            "name": "Run release",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/basic_qwen_inference",
+            "args": ["--max-new", "128", "--ignore-eos", "9707", "11", "847", "829", "374"],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
+            "externalConsole": false,
+            "preLaunchTask": "nvcc: build release"
+        }
+    ]
+}

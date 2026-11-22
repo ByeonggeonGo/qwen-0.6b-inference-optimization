@@ -1,0 +1,45 @@
+# qwen-0.6b-inference-optimization
+
+Qwen3-0.6B inference optimization with hand-written kernels (Triton / CUDA C++) and model-structure
+changes. No vLLM: the baseline is plain transformers on PyTorch.
+
+## Environment
+
+| | |
+|---|---|
+| GPU | RTX 5080 16 GB, sm_120 |
+| Python | 3.12 (uv, `.venv`) |
+| torch | 2.15.0+cu132 (bundles triton 3.9.0) |
+| transformers | 5.24.0 |
+| nvcc (system) | 13.5 (`/usr/local/cuda`) |
+| model | `Qwen/Qwen3-0.6B` bf16, already in `~/.cache/huggingface` |
+
+```
+uv sync                                    # install (dev group included)
+export TORCH_CUDA_ARCH_LIST=12.0           # build CUDA extensions for sm_120 only (faster)
+uv run python your_script.py
+```
+
+Checked at setup: Triton JIT kernel, `torch.utils.cpp_extension.load_inline` CUDA kernel, and
+`model.generate()` all run. HF eager baseline, bs=1, greedy, 128 new tokens: ~132 tok/s.
+
+## CUDA baseline (`basic_qwen_inference.cu`)
+
+Standalone CUDA C++ (no torch at runtime): safetensors mmap loader + simple kernels
+(warp-per-row GEMV, RMSNorm, q/k-norm+RoPE, naive decode attention, argmax). bs=1 greedy,
+fp32 activations, bf16 weights / KV cache. Prefill is token-by-token through the decode path.
+
+```
+nvcc -O3 -std=c++17 -arch=sm_120 basic_qwen_inference.cu -o build/basic_qwen_inference
+./build/basic_qwen_inference --max-new 64 9707 11 847 829 374        # token ids in/out
+uv run python compare_hf.py "The capital of France is" --max-new 64   # text + HF check
+```
+
+Correctness: greedy output matches HF **fp32** token-for-token (checked on 3 prompts, up to 128
+tokens). vs HF bf16 it diverges after a few dozen tokens because HF rounds activations to bf16.
+
+| config (128 new tokens, 5-token prompt) | decode tok/s |
+|---|---|
+| HF eager bf16 | ~132 |
+| CUDA baseline | ~468 |
+| CUDA baseline, 1024 new tokens | ~289 (naive attention scales badly with length) |

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+*.so
+# torch extension build cache / profiler traces
+.torch_extensions/
+*.nsys-rep
+*.ncu-rep
+*.trace.json
