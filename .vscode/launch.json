@@ -28,6 +28,18 @@
             "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
             "externalConsole": false,
             "preLaunchTask": "nvcc: build release"
+        },
+        {
+            "name": "Run optimized",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/optimized_qwen_inference",
+            "args": ["--max-new", "128", "--ignore-eos", "9707", "11", "847", "829", "374"],
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
+            "externalConsole": false,
+            "preLaunchTask": "nvcc: build optimized"
         }
     ]
 }

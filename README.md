@@ -43,3 +43,36 @@ tokens). vs HF bf16 it diverges after a few dozen tokens because HF rounds activ
 | HF eager bf16 | ~132 |
 | CUDA baseline | ~468 |
 | CUDA baseline, 1024 new tokens | ~289 (naive attention scales badly with length) |
+
+## CUDA optimized (`optimized_qwen_inference.cu`)
+
+Same loader and numerics as the baseline; the forward pass is rewritten:
+
+1. **CUDA Graph**: one token step (~200 kernels) is captured once and replayed. pos/token/prompt
+   live on the device, so one graph serves every step; the host syncs every 16 tokens to check EOS.
+2. **Fusion**: RMSNorm→QKV (one fused `[Q+2KV, H]` matrix), RMSNorm→gate/up→SiLU·up,
+   RMSNorm→lm_head→argmax, residual add inside o_proj/down_proj. 12 → 7 kernels per layer.
+3. **GEMV**: K is a template constant (fully unrolled), x staged in shared memory, grid capped at 3×SMs.
+4. **Flash-decoding attention**: the sequence is split into ≤32 chunks, one block per (kv head, chunk)
+   covering both GQA q heads, and each warp runs an online softmax in registers.
+5. **PDL** (Programmatic Dependent Launch): each kernel starts while the previous one drains and
+   prefetches its weights before waiting on its inputs (`QWEN_NO_PDL=1` disables it for profiling).
+
+```
+nvcc -O3 -std=c++17 -arch=sm_120 optimized_qwen_inference.cu -o build/optimized_qwen_inference
+uv run python compare_hf.py "The capital of France is" --bin build/optimized_qwen_inference
+```
+
+Correctness: matches HF fp32 token-for-token on the same 3 prompts. Over 2000 tokens it first
+differs from the baseline at a near-tie (top-2 logit gap 0.002, where HF fp32 picks the optimized
+version's token).
+
+| decode tok/s (5-token prompt, RTX 5080) | 128 new | 1024 new |
+|---|---|---|
+| HF eager bf16 | ~132 | |
+| CUDA baseline | ~468 | ~289 |
+| **CUDA optimized** | **~606** | **~586** |
+
+DRAM read peak is ~910 GB/s, so the floor is 1.19 GB of weights / 910 GB/s ≈ 1.31 ms/token
+(~765 tok/s). The optimized version is at ~1.65 ms. Most of the remaining gap is ~2 µs at each of
+the ~200 kernel boundaries. Prefill is still token-by-token (500 tokens: 752 tok/s vs 439 baseline).
