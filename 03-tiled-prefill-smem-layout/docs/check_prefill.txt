@@ -1,0 +1,16 @@
+
+prompt: first 512 tokens of 02/README.md; HF fp32 next token 16
+  mode   max|dlogit|  top1  top5  =HF fp32  =mega
+  mega        0.0910  True     5    64/64  64/64
+  naive       0.0778  True     5    64/64  64/64
+  simt        0.0956  True     5    64/64  64/64
+  mma         0.0995  True     5    64/64  64/64
+  mma1        0.1146  True     5    64/64  64/64
+
+prompt: first 1900 tokens of 02/README.md; HF fp32 next token 3070
+  mode   max|dlogit|  top1  top5  =HF fp32  =mega
+  mega        0.0731  True     5    24/64  64/64  (diverges from HF at 24: fp32 top-2 gap 0.0137)
+  naive       0.0719  True     5    24/64  64/64  (diverges from HF at 24: fp32 top-2 gap 0.0137)
+  simt        0.0719  True     5    24/64  64/64  (diverges from HF at 24: fp32 top-2 gap 0.0137)
+  mma         0.0580  True     5    24/64  64/64  (diverges from HF at 24: fp32 top-2 gap 0.0137)
+  mma1        0.0818  True     5    24/64  64/64  (diverges from HF at 24: fp32 top-2 gap 0.0137)
