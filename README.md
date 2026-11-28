@@ -11,6 +11,7 @@ correctness check against Hugging Face transformers, so the results can be compa
 |---|---|---|---|
 | – | HF transformers (eager, bf16) | reference | 132 / – |
 | 01 | [cuda-graph-fusion-flashdecode](01-cuda-graph-fusion-flashdecode/) | plain CUDA C++ baseline → CUDA Graph, kernel fusion, GEMV specialization, flash-decoding attention, PDL | baseline 468 / 289<br>**optimized 606 / 588** |
+| 02 | [l2-persist-megakernel](02-l2-persist-megakernel/) | one persistent kernel (TMA weight ring, LL-protocol dependencies), DRAM in-flight cap, L2 tail/KV touch, L2-pinned weights | **759 / 719** |
 
 bs=1, greedy decoding, 5-token prompt, RTX 5080. Each sub-project's README has the details and profiling results.
 
@@ -20,6 +21,7 @@ bs=1, greedy decoding, 5-token prompt, RTX 5080. Each sub-project's README has t
 compare_hf.py                        # shared: run a CUDA binary and HF on the same prompt, compare logits + tokens
 pyproject.toml, uv.lock              # shared Python environment (torch, transformers)
 01-cuda-graph-fusion-flashdecode/    # sources, build/, scripts/, docs/, README per sub-project
+02-l2-persist-megakernel/            # + bench/ (micro-benchmarks)
 ```
 
 ## Environment

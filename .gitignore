@@ -10,3 +10,4 @@ build/
 *.nsys-rep
 *.ncu-rep
 *.trace.json
+mega_trace.bin
