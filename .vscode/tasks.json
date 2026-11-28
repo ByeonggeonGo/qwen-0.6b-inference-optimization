@@ -6,7 +6,7 @@
             "type": "shell",
             "command": "mkdir -p build && /usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_120 -lineinfo basic_qwen_inference.cu -o build/basic_qwen_inference",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode"
             },
             "problemMatcher": "$nvcc",
             "group": {
@@ -19,7 +19,7 @@
             "type": "shell",
             "command": "mkdir -p build && /usr/local/cuda/bin/nvcc -g -O0 -std=c++17 -arch=sm_120 -lineinfo basic_qwen_inference.cu -o build/basic_qwen_inference_dbg",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode"
             },
             "problemMatcher": "$nvcc",
             "group": "build"
@@ -29,7 +29,7 @@
             "type": "shell",
             "command": "mkdir -p build && /usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_120 -lineinfo optimized_qwen_inference.cu -o build/optimized_qwen_inference",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode"
             },
             "problemMatcher": "$nvcc",
             "group": "build"

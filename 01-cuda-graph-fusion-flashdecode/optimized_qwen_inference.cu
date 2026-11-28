@@ -24,7 +24,7 @@
 //   nvcc -O3 -std=c++17 -arch=sm_120 optimized_qwen_inference.cu -o build/optimized_qwen_inference
 // Run:
 //   ./build/optimized_qwen_inference [--max-new N] [--ignore-eos] TOKEN_ID...
-//   uv run python compare_hf.py "prompt" --bin build/optimized_qwen_inference
+//   uv run python ../compare_hf.py "prompt" --bin build/optimized_qwen_inference
 
 #include <cuda_runtime.h>
 #include <cuda_bf16.h>

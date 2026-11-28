@@ -6,10 +6,10 @@
             "name": "Debug (cuda-gdb)",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/basic_qwen_inference_dbg",
+            "program": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode/build/basic_qwen_inference_dbg",
             // token ids of "Hello, my name is"
             "args": ["--check-load", "--max-new", "32", "9707", "11", "847", "829", "374"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode",
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
             "stopAtEntry": false,
@@ -17,13 +17,13 @@
             "preLaunchTask": "nvcc: build debug"
         },
         {
-            // Ctrl+F5 style quick run of the optimized build
+            // quick run of the baseline release build
             "name": "Run release",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/basic_qwen_inference",
+            "program": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode/build/basic_qwen_inference",
             "args": ["--max-new", "128", "--ignore-eos", "9707", "11", "847", "829", "374"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode",
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
             "externalConsole": false,
@@ -33,9 +33,9 @@
             "name": "Run optimized",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/build/optimized_qwen_inference",
+            "program": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode/build/optimized_qwen_inference",
             "args": ["--max-new", "128", "--ignore-eos", "9707", "11", "847", "829", "374"],
-            "cwd": "${workspaceFolder}",
+            "cwd": "${workspaceFolder}/01-cuda-graph-fusion-flashdecode",
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/local/cuda/bin/cuda-gdb",
             "externalConsole": false,

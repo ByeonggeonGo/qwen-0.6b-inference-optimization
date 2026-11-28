@@ -20,7 +20,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 MODEL = "Qwen/Qwen3-0.6B"
-BIN = Path(__file__).parent / "build" / "basic_qwen_inference"
+BIN = Path(__file__).parent / "01-cuda-graph-fusion-flashdecode" / "build" / "basic_qwen_inference"
 
 
 def main():
