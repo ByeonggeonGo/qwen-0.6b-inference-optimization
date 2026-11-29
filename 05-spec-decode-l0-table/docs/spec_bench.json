@@ -1,0 +1,418 @@
+[
+ {
+  "name": "code_edit",
+  "kind": "copy",
+  "prompt": 205,
+  "out": 201,
+  "copy": 61.19402985074627,
+  "self": 2.487562189054726,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 735.7,
+    "stats": [
+     "0",
+     "200",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 1074.2,
+    "stats": [
+     "1",
+     "125",
+     "1.608",
+     "111",
+     "76"
+    ]
+   },
+   "k2fixed": {
+    "tps": 1106.2,
+    "stats": [
+     "2",
+     "102",
+     "1.961",
+     "176",
+     "98"
+    ]
+   },
+   "k2": {
+    "tps": 1157.1,
+    "stats": [
+     "2",
+     "103",
+     "1.942",
+     "148",
+     "97"
+    ]
+   }
+  },
+  "text": "Here is the updated code with the variable renamed to `records` and all functions with type hints:\n\n```python\ndef load_users(path: str) -> list:\n    records = []\n    with open(path) as f:\n        for line in f:\n            line = line.strip()\n            if not line or line.startswith(\"#\"):\n                continue\n            name, email, age = line.split(\",\")\n            records.append({\"name\": name.strip(), \"email\": email.strip(), \"age\": int(age)})\n    return records\n\n\ndef adults(records: list, min_age: int = 18) -> list:\n    result = []\n    for user in records:\n        if user[\"age\"] >= min_age:\n            result.append(user)\n    return result\n\n\ndef emails_by_domain(records: list) -> dict:\n    domains = {}\n    for user in records:\n        domain = user[\"email\"].split(\"@\")[1]\n        domains.setdefault(domain, []).append(user[\"email\"])\n    return domains\n```<|im_end|>"
+ },
+ {
+  "name": "json_extract",
+  "kind": "copy",
+  "prompt": 342,
+  "out": 488,
+  "copy": 48.15573770491803,
+  "self": 28.278688524590162,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 712.2,
+    "stats": [
+     "0",
+     "487",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 1105.6,
+    "stats": [
+     "1",
+     "286",
+     "1.703",
+     "266",
+     "201"
+    ]
+   },
+   "k2fixed": {
+    "tps": 1306.8,
+    "stats": [
+     "2",
+     "204",
+     "2.387",
+     "368",
+     "283"
+    ]
+   },
+   "k2": {
+    "tps": 1261.6,
+    "stats": [
+     "2",
+     "217",
+     "2.244",
+     "358",
+     "270"
+    ]
+   }
+  },
+  "text": "```json\n[\n  {\n    \"time\": \"2024-03-02 10:14:07\",\n    \"service\": \"server\",\n    \"message\": \"INFO  server started on port 8080 (workers=4)\"\n  },\n  {\n    \"time\": \"2024-03-02 10:15:31\",\n    \"service\": \"slow query\",\n    \"message\": \"WARN  slow query: SELECT * FROM orders WHERE status='open' took 2.4s\"\n  },\n  {\n    \"time\": \"2024-03-02 10:17:02\",\n    \"service\": \"payment-service\",\n    \"message\": \"ERROR payment-service: timeout after 30s calling https://pay.example.com/charge\"\n  },\n  {\n    \"time\": \"2024-03-02 10:17:05\",\n    \"service\": \"payment-service\",\n    \"message\": \"ERROR payment-service: timeout after 30s calling https://pay.example.com/charge\"\n  },\n  {\n    \"time\": \"2024-03-02 10:18:44\",\n    \"service\": \"user\",\n    \"message\": \"INFO  user 4411 logged in from 10.0.3.17\"\n  },\n  {\n    \"time\": \"2024-03-02 10:21:09\",\n    \"service\": \"inventory-service\",\n    \"message\": \"ERROR inventory-service: item 88213 not found in warehouse B\"\n  },\n  {\n    \"time\": \"2024-03-02 10:22:30\",\n    \"service\": \"memory usage\",\n    \"message\": \"WARN  memory usage at 87% on worker 3\"\n  },\n  {\n    \"time\": \"2024-03-02 10:25:12\",\n    \"service\": \"payment-service\",\n    \"message\": \"ERROR payment-service: timeout after 30s calling https://pay.example.com/charge\"\n  }\n]\n```<|im_end|>"
+ },
+ {
+  "name": "summarize",
+  "kind": "copy",
+  "prompt": 258,
+  "out": 102,
+  "copy": 22.54901960784314,
+  "self": 0.9803921568627451,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 732.4,
+    "stats": [
+     "0",
+     "101",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 946.6,
+    "stats": [
+     "1",
+     "72",
+     "1.403",
+     "56",
+     "29"
+    ]
+   },
+   "k2fixed": {
+    "tps": 934.2,
+    "stats": [
+     "2",
+     "63",
+     "1.603",
+     "94",
+     "38"
+    ]
+   },
+   "k2": {
+    "tps": 980.2,
+    "stats": [
+     "2",
+     "65",
+     "1.554",
+     "68",
+     "36"
+    ]
+   }
+  },
+  "text": "- The city council of Brookfield approved a new public transit plan.  \n- It added three bus rapid transit lines and extended the light rail by 4.2 km.  \n- A flat fare of $1.50 is introduced for trips under 90 minutes.  \n- The plan aims to reduce commute times by 18% and traffic on the Harbor Bridge.  \n- The budget of $640 million is supported by a state grant, but concerns about funding are raised.<|im_end|>"
+ },
+ {
+  "name": "grounded_qa",
+  "kind": "copy",
+  "prompt": 281,
+  "out": 169,
+  "copy": 28.402366863905325,
+  "self": 2.366863905325444,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 730.7,
+    "stats": [
+     "0",
+     "168",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 962.8,
+    "stats": [
+     "1",
+     "117",
+     "1.436",
+     "97",
+     "51"
+    ]
+   },
+   "k2fixed": {
+    "tps": 950.2,
+    "stats": [
+     "2",
+     "101",
+     "1.663",
+     "162",
+     "67"
+    ]
+   },
+   "k2": {
+    "tps": 1017.0,
+    "stats": [
+     "2",
+     "103",
+     "1.631",
+     "119",
+     "65"
+    ]
+   }
+  },
+  "text": "The city council approved a new public transit plan on Tuesday, which includes the following:\n\n- **Three bus rapid transit lines**.\n- **Extending the existing light rail line by 4.2 kilometers to the airport**.\n- **Introducing a flat fare of $1.50 for all trips under 90 minutes**.\n\nThe plan costs **$640 million**.\n\n- **The bus rapid transit lines** will be completed **within two years**.\n- **The light rail extension** is expected to open in **2029**.\n\n**Main objections** include:\n\n- The **budget relies too heavily on a state grant** that has not been confirmed.\n- **The drivers' union** warned that the plan does not specify how many new drivers will be hired or how they will be trained.<|im_end|>"
+ },
+ {
+  "name": "story",
+  "kind": "new",
+  "prompt": 43,
+  "out": 120,
+  "copy": 2.5,
+  "self": 0.0,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 749.7,
+    "stats": [
+     "0",
+     "119",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 773.2,
+    "stats": [
+     "1",
+     "110",
+     "1.082",
+     "49",
+     "9"
+    ]
+   },
+   "k2fixed": {
+    "tps": 713.8,
+    "stats": [
+     "2",
+     "108",
+     "1.102",
+     "94",
+     "11"
+    ]
+   },
+   "k2": {
+    "tps": 763.4,
+    "stats": [
+     "2",
+     "110",
+     "1.082",
+     "55",
+     "9"
+    ]
+   }
+  },
+  "text": "In the quiet town of Eldershale, the lighthouse keeper, Elias, watched the sea rise and the stars above. One evening, he found a letter tucked inside the old wooden box that held the lighthouse’s records. The letter was addressed to his wife, Clara, who had died a hundred years ago. As he read it, tears welled in his eyes. He realized that Clara had left a message for him, and the letter spoke of a time when the sea was calm and the world was safe. He felt a deep connection to Clara and a sense of peace.<|im_end|>"
+ },
+ {
+  "name": "explain",
+  "kind": "new",
+  "prompt": 42,
+  "out": 512,
+  "copy": 0.0,
+  "self": 27.5390625,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 737.7,
+    "stats": [
+     "0",
+     "511",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 887.8,
+    "stats": [
+     "1",
+     "397",
+     "1.290",
+     "258",
+     "115"
+    ]
+   },
+   "k2fixed": {
+    "tps": 862.0,
+    "stats": [
+     "2",
+     "360",
+     "1.422",
+     "442",
+     "152"
+    ]
+   },
+   "k2": {
+    "tps": 906.9,
+    "stats": [
+     "2",
+     "369",
+     "1.388",
+     "322",
+     "143"
+    ]
+   }
+  },
+  "text": "A **hash table** is a data structure used to store and retrieve data efficiently. It works by mapping keys to values using a **hash function**, which converts the key into a unique index (or \"hash value\"). The key is then used to access the table's array or linked list (for chaining) at that index.\n\n---\n\n### **1. Hashing**\n- **Definition**: A process that takes a key and maps it to a value (index) in the hash table.\n- **Purpose**: To quickly locate and access the data stored at that index.\n- **Time Complexity**: **O(1)** (constant time) for hashing.\n\n---\n\n### **2. Collisions**\n- **Definition**: When two different keys produce the same hash value.\n- **Examples**: If the hash function is not injective (i.e., two keys produce the same hash), this is a collision.\n- **Time Complexity**: **O(1)** (constant time) for resolving collisions.\n\n---\n\n### **3. Chaining (Linked List)**\n- **Description**: Each entry in the hash table is a node in a linked list. The hash function maps a key to a list of values.\n- **Time Complexity**:\n  - **Insertion**: **O(1)** (constant time) if the list is empty, or **O(k)** (where k is the number of elements in the list) if the list is not empty.\n  - **Access**: **O(1)** (constant time) if the list is empty, or **O(k)** if the list is not empty.\n  - **Search**: **O(1)** (constant time) if the list is empty, or **O(k)** if the list is not empty.\n- **Time Complexity Summary**:\n  - Insertion: **O(1)**\n  - Access: **O(1)**\n  - Search: **O(1)**\n\n---\n\n### **4. Open Addressing**\n- **Description**: A method where the hash table is divided into multiple sections (or \"slots\") and the key is placed in the first available slot. If the slot is already occupied, the process repeats.\n- **Time Complexity**:\n  - Insertion: **O(1)** (constant time) if the table is empty, or **O(1) + O(1)** (for the first slot) if the table is not empty.\n  - Access: **O(1)** (constant time) if the slot is"
+ },
+ {
+  "name": "math",
+  "kind": "new",
+  "prompt": 80,
+  "out": 512,
+  "copy": 5.6640625,
+  "self": 26.171875,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 734.6,
+    "stats": [
+     "0",
+     "511",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 953.7,
+    "stats": [
+     "1",
+     "363",
+     "1.408",
+     "284",
+     "148"
+    ]
+   },
+   "k2fixed": {
+    "tps": 922.8,
+    "stats": [
+     "2",
+     "322",
+     "1.587",
+     "484",
+     "189"
+    ]
+   },
+   "k2": {
+    "tps": 955.0,
+    "stats": [
+     "2",
+     "331",
+     "1.544",
+     "393",
+     "180"
+    ]
+   }
+  },
+  "text": "We are given:\n\n- Train A departs city A at **9:00** at **80 km/h**.\n- Train B departs city B at **10:00** at **100 km/h**, **300 km away** from A.\n- We need to find:  \n  - **When** they meet.  \n  - **How far from A** they meet.\n\n---\n\n### Step 1: Find the time difference between departure\n\n- Train A departs at **9:00**.\n- Train B departs at **10:00**.\n- So, **Train A has already traveled for 1 hour** before Train B starts.\n\n---\n\n### Step 2: Calculate the distance covered by Train A in 1 hour\n\n- Train A travels at **80 km/h**.\n- In 1 hour:  \n  $$\n  \\text{Distance} = 80 \\times 1 = 80 \\text{ km}\n  $$\n\n---\n\n### Step 3: Find the distance covered by Train B in 1 hour\n\n- Train B departs at **10:00**, so it has been traveling for **1 hour**.\n- It travels at **100 km/h**, so:\n  $$\n  \\text{Distance} = 100 \\times 1 = 100 \\text{ km}\n  $$\n\n---\n\n### Step 4: Find the distance covered by both trains in 1 hour\n\n- Train A: 80 km  \n- Train B: 100 km  \n- Total distance covered by both in 1 hour:  \n  $$\n  80 + 100 = 180 \\text{ km}\n  $$\n\n---\n\n### Step 5: Find the time when they meet\n\n- After 1 hour, Train A has traveled **80 km**.\n- Train B has traveled **100 km**.\n- So, **Train A is 80 km behind** when they meet.\n\n- The total distance between A and B is **300 km**.\n- So, the remaining distance between A and B after Train A has traveled 80 km is:\n  $$\n  300 - 80 = 220 \\text{ km}\n  $$\n\n- Train B is traveling towards A at **100 km/h**, so it will catch up to"
+ },
+ {
+  "name": "translate",
+  "kind": "new",
+  "prompt": 138,
+  "out": 78,
+  "copy": 1.2820512820512822,
+  "self": 0.0,
+  "loop": 0,
+  "res": {
+   "base": {
+    "tps": 745.1,
+    "stats": [
+     "0",
+     "77",
+     "1.000",
+     "0",
+     "0"
+    ]
+   },
+   "k1": {
+    "tps": 753.7,
+    "stats": [
+     "1",
+     "73",
+     "1.055",
+     "25",
+     "4"
+    ]
+   },
+   "k2fixed": {
+    "tps": 709.4,
+    "stats": [
+     "2",
+     "72",
+     "1.069",
+     "47",
+     "5"
+    ]
+   },
+   "k2": {
+    "tps": 754.6,
+    "stats": [
+     "2",
+     "72",
+     "1.069",
+     "28",
+     "5"
+    ]
+   }
+  },
+  "text": "The international robotics exhibition held in Seoul last week attracted 40 countries and over 600 companies. The exhibition which received the most attention was the elderly care robot, which analyzes the user's expression and voice to understand their emotions and sends alerts to families. The organizers stated that approximately 150,000 people visited the event for a period of two days.<|im_end|>"
+ }
+]
