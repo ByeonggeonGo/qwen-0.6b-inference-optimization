@@ -1146,7 +1146,7 @@ __device__ __noinline__ void scan_repair(uint32_t slot, const uint8_t* src, int 
     }
     if (ss) {
         // lane holds partials lane, lane + 32, lane + 64 of each token; sum (a + b) + c, then the warp butterfly
-        constexpr int TB = 4;
+        constexpr int TB = 32;
         for (int m0 = 0; m0 < M; m0 += TB) {
             uint32_t w[TB * 3];
             auto addr = [&](int j) -> const void* {
