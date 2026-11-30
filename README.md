@@ -15,6 +15,7 @@ correctness check against Hugging Face transformers, so the results can be compa
 | 03 | [tiled-prefill-smem-layout](03-tiled-prefill-smem-layout/) | batched prefill with smem/register-tiled and tensor-core GEMMs + tiled flash-attention (2048-token prefill 2338 → 85 ms, 27×); conflict-free smem / KV layouts for decode | 759 / 720 |
 | 04 | [tensorcore-flash-attention](04-tensorcore-flash-attention/) | tensor-core flash-attention (mma.sync, FA2 dataflow, bf16 hi+lo) for the batched prefill, compared with PyTorch SDPA flash / cuDNN (2048-token prefill 85 → 68 ms; 36 ms with bf16 activations + attention) | 759 / 720 |
 | 05 | [spec-decode-l0-table](05-spec-decode-l0-table/) | prompt-lookup speculative decoding inside the megakernel (up to 3 tokens per weight stream, drafting/acceptance on the GPU, output bit-identical); layer-0 QKV table precomputed per token id (+0.7% in VRAM, −0.4% over PCIe) | 757 / 717 spec off<br>**chat prompts: 1.34–1.77× on copying tasks, 1.01–1.30× on free writing** |
+| 06 | [multitoken-ksplit-gemv](06-multitoken-ksplit-gemv/) | cheaper multi-token steps, output still bit-identical: one-pass K-split o_proj/down for all M tokens, batched LL polling, attention handoffs off the critical path (idle blocks write K/V rows, split merges spread, q polled once per block). Extra cost of M = 2 / 3 over M = 1: +10% / +30% → +4% / +14%. M ≤ 6 as an opt-in (+3–4% on copying tasks) | 765 / 730 spec off<br>**chat prompts: 1.44–2.00× on copying tasks, 1.04–1.43× on free writing** |
 
 bs=1, greedy decoding, 5-token prompt, RTX 5080. Each sub-project's README has the details and profiling results.
 
@@ -28,6 +29,7 @@ pyproject.toml, uv.lock              # shared Python environment (torch, transfo
 03-tiled-prefill-smem-layout/        # batched prefill (naive / simt / mma GEMMs)
 04-tensorcore-flash-attention/       # tensor-core prefill attention + bench/ (PyTorch SDPA comparison)
 05-spec-decode-l0-table/             # speculative decoding + layer-0 table in the megakernel
+06-multitoken-ksplit-gemv/           # cheaper multi-token (speculative) decode steps
 ```
 
 ## Environment
