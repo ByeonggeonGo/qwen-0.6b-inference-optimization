@@ -11,3 +11,4 @@ build/
 *.ncu-rep
 *.trace.json
 mega_trace.bin
+*.bin
