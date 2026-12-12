@@ -100,24 +100,49 @@ __global__ void embed(const __nv_bfloat16* E, int tok, float* x) {
 
 __global__ void gemv(const __nv_bfloat16* W, const float* u, float* y, int rows, int cols) {
   
-    //int warp_i = threadIdx.x / 32;
-    int r = blockIdx.x + threadIdx.x * gridDim.x;
-    int k = threadIdx.x / 32;
-    //int r = (warp_i + blockIdx.x * (blockDim.x / 32))*32/1024;
+    int warp_i = threadIdx.x / 32;
+    int r = warp_i + blockIdx.x * (blockDim.x / 32);
+    // int k = threadIdx.x / 32;
+    // int r = (warp_i + blockIdx.x * (blockDim.x / 32))*32/1024;
 
     if (r >= rows) return;
     float acc = 0.f;
 
     int lane = threadIdx.x % 32;
-    if (lane < 32){
-        for (int k = 0; k < cols/32; ++k)
-            acc += __bfloat162float(W[lane + 32*k]) * u[lane + 32*k];
-    }
+    
+    for (int s = lane; s < cols; s+=32)
+        acc += __bfloat162float(W[r*cols+s]) * u[s];
+
+    // warpReduceSum(acc);
+    // warpsync(0xffffffff);
+
+    for (int offset = 16; offset > 0; offset /= 2)
+        acc += __shfl_down_sync(0xffffffff, acc, offset);
 
     // for (int k = 0; k < cols; ++k)
     //     acc += __bfloat162float(W[r * cols + k]) * u[k];
-    y[r] = acc;
+    if (lane == 0)
+        y[r] = acc;
 }
+
+__global__ void qk_header_rmsnorm(const float* x, const __nv_bfloat16* w, float* out, float eps) {
+    __shared__ float buf[128];          
+    int i = threadIdx.x;
+    int header_i = blockIdx.x;
+    int idx = 128 * header_i + i;
+
+    buf[i] = x[idx] * x[idx];                
+    __syncthreads();                     
+
+    for (int s = 64; s > 0; s /= 2) {
+        if (i < s) buf[i] += buf[i+s];       // reduce within the header --> 128개로 끊어야함.
+        __syncthreads();
+    }
+ 
+    float r = 1.0f / sqrtf(buf[0] / 128 + eps);                      
+    out[idx] = x[idx]*r * __bfloat162float(w[i]);  
+}
+
 
 int main() {
     const std::string file = "/home/kh/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/"
@@ -156,25 +181,22 @@ int main() {
     float* l0_v;
     CUDA_CHECK(cudaMalloc(&l0_v, 1024*sizeof(float)));
 
-    
-    cudaEvent_t t0, t1;
-    cudaEventCreate(&t0); cudaEventCreate(&t1);
-    gemv<<<1, 1024>>>(d_wq, d_out, l0_q, 2048, 1024);   // 한 번 미리 실행 (워밍업)
-    cudaEventRecord(t0);
-    for (int it = 0; it < 100; ++it)
-        gemv<<<1, 1024>>>(d_wq, d_out, l0_q, 2048, 1024);
-    cudaEventRecord(t1);
-    cudaEventSynchronize(t1);
+    gemv<<<64, 1024>>>(d_wq, d_out, l0_q, 2048, 1024);
+    gemv<<<32, 1024>>>(d_wk, d_out, l0_k, 1024, 1024);
+    gemv<<<32, 1024>>>(d_wv, d_out, l0_v, 1024, 1024);
+    CUDA_CHECK(cudaGetLastError());
 
-    float ms;
-    cudaEventElapsedTime(&ms, t0, t1);
-    float us = ms * 1000 / 100;                        // 1회당 마이크로초
-    float gbs = 2048.0 * 1024 * 2 / (us * 1e-6) / 1e9; // 가중치 4 MB를 초당 몇 GB로 읽었나
-    printf("gemv q: %.1f us, %.0f GB/s\n", us, gbs);
 
-    gemv<<<1, 1024>>>(d_wq, d_out, l0_q, 2048, 1024);
-    gemv<<<1, 1024>>>(d_wk, d_out, l0_k, 1024, 1024);
-    gemv<<<1, 1024>>>(d_wv, d_out, l0_v, 1024, 1024);
+    __nv_bfloat16* d_qnorm = upload(
+    file, "model.layers.0.self_attn.q_norm.weight"
+    );
+    __nv_bfloat16* d_knorm = upload(
+        file, "model.layers.0.self_attn.k_norm.weight"
+    );
+
+
+    qk_header_rmsnorm<<<16, 128>>>(l0_q, d_qnorm, l0_q, 1e-6f);
+    qk_header_rmsnorm<<<8, 128>>>(l0_k, d_knorm, l0_k, 1e-6f);
     CUDA_CHECK(cudaGetLastError());
 
 
@@ -195,5 +217,7 @@ int main() {
     cudaFree(d_wq);
     cudaFree(d_wk);
     cudaFree(d_wv);
+    cudaFree(d_qnorm);
+    cudaFree(d_knorm);
     return 0;
 }
