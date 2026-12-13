@@ -144,6 +144,64 @@ __global__ void qk_header_rmsnorm(const float* x, const __nv_bfloat16* w, float*
 }
 
 
+__global__ void qk_rope(float* x, int pos) {
+    int head_dim = 128;
+    //__shared__ float a_buf[128];
+    //__shared__ float b_buf[128];
+
+    int j = threadIdx.x;
+    if (j >= 64) return;
+    int row = blockIdx.x;
+    int idx = row*head_dim + j;
+
+    float freq = powf(1000000.f,-2.f*j/ head_dim);
+    float theta = pos * freq;
+
+    float cos_theta = cosf(theta);
+    float sin_theta = sinf(theta);
+    float a = x[idx];
+    float b = x[idx + 64];
+
+    //a_buf[i] = x_val * cos_theta;
+    //b_buf[i] = x_val * sin_theta;
+
+    //__syncthreads();
+   
+    x[idx] = a*cos_theta - b*sin_theta;
+    x[idx+64] = a*sin_theta + b*cos_theta;
+    
+}
+
+__global__ void attention(const float* q, const float* k, const float* v, float* out) {
+    
+    __shared__ float q_buf[128];
+    int row = blockIdx.x;
+    int kv_row = blockIdx.x / 2;
+    int col = threadIdx.x;
+    int idx = row * 128 + col;
+    int kv_idx = kv_row*128 + col;
+
+    float q_val = q[idx];
+    float k_val = k[kv_idx];
+    float v_val = v[kv_idx];
+
+    float score = q_val * k_val;
+    q_buf[col] = score;
+    __syncthreads();
+
+    for (int s = 128 / 2; s > 0; s /= 2) {
+        if (col < s) q_buf[col] += q_buf[col+s];       
+        __syncthreads();
+    }
+
+    if (col == 0)
+        out[row] = q_buf[0]/sqrtf(128.f); 
+
+    softmax(out) * v[row];
+
+}
+
+
 int main() {
     const std::string file = "/home/kh/.cache/huggingface/hub/models--Qwen--Qwen3-0.6B/snapshots/"
         "c1899de289a04d12100db370d81485cdf75e47ca/model.safetensors";
@@ -199,6 +257,18 @@ int main() {
     qk_header_rmsnorm<<<8, 128>>>(l0_k, d_knorm, l0_k, 1e-6f);
     CUDA_CHECK(cudaGetLastError());
 
+    int pos = 0;
+
+    qk_rope<<<16, 128>>>(l0_q, pos);
+    qk_rope<<<8, 128>>>(l0_k, pos);
+    CUDA_CHECK(cudaGetLastError());
+
+
+    float* d_wqk;
+    int token_num = 1;
+    CUDA_CHECK(cudaMalloc(&d_wqk, token_num * sizeof(float)));
+    attention<<<16,128>>>(l0_q, l0_k, l0_v, d_wqk);
+    CUDA_CHECK(cudaGetLastError());
 
 
     save_bin("build/l0_q.bin", l0_q, 2048);
