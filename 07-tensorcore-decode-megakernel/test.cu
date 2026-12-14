@@ -194,11 +194,8 @@ __global__ void attention(const float* q, const float* k, const float* v, float*
         __syncthreads();
     }
 
-    if (col == 0)
-        out[row] = q_buf[0]/sqrtf(128.f); 
-
-    softmax(out) * v[row];
-
+    float exp_val = expf(q_buf[0]/sqrtf(128.f));
+    out[idx] = exp_val/exp_val * v_val; 
 }
 
 
@@ -266,7 +263,7 @@ int main() {
 
     float* d_wqk;
     int token_num = 1;
-    CUDA_CHECK(cudaMalloc(&d_wqk, token_num * sizeof(float)));
+    CUDA_CHECK(cudaMalloc(&d_wqk, token_num*16*128 * sizeof(float)));
     attention<<<16,128>>>(l0_q, l0_k, l0_v, d_wqk);
     CUDA_CHECK(cudaGetLastError());
 
@@ -276,6 +273,7 @@ int main() {
     save_bin("build/l0_v.bin", l0_v, 1024);
     save_bin("build/embed.bin", d_x, 1024);
     save_bin("build/l0_ln1.bin", d_out, 1024);
+    save_bin("build/l0_att.bin", d_wqk, 2048);
 
     cudaFree(d_w);
     cudaFree(d_out);
@@ -289,5 +287,6 @@ int main() {
     cudaFree(d_wv);
     cudaFree(d_qnorm);
     cudaFree(d_knorm);
+    cudaFree(d_wqk);
     return 0;
 }
